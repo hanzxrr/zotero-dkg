@@ -37,3 +37,26 @@ With the same local node settings, set `ZOTERO_DKG_DEMO_GRAPH` to a project you 
 For the opt-in real-node smoke test, set `ZOTERO_DKG_TEST_GRAPH` to a separate
 disposable local project and run `node docs/live-smoke.mjs`. It creates two
 synthetic private snapshots and does not clean up or delete any data.
+
+## Container distribution
+
+The manual **Build and attest Docker release** workflow tests the container
+against a local DKG v10.1.3 node, pushes the tested image to GHCR, and attaches
+a GitHub Actions build attestation. Use the digest from the registry entry,
+not a floating tag. Verify with:
+
+```sh
+gh attestation verify "oci://ghcr.io/hanzxrr/zotero-dkg@$DIGEST" \
+  --repo hanzxrr/zotero-dkg
+```
+
+Run the fictional demo locally with:
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 "ghcr.io/hanzxrr/zotero-dkg@$DIGEST"
+```
+
+For an offline CLI preview, add `--entrypoint node` before the image name
+and `/app/src/cli.mjs preview --file /app/fixtures/reading-list.json --label Example`
+after it. To work with your own collection and local DKG instance on macOS,
+use the native quick start above so the integration and node share loopback.

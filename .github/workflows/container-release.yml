@@ -1,0 +1,63 @@
+name: Build and attest Docker release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+concurrency:
+  group: zotero-dkg-container-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'hanzxrr/zotero-dkg' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/hanzxrr/zotero-dkg
+      VERSION: 0.1.0
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify against a real DKG node
+        run: |
+          set -euo pipefail
+          image="$IMAGE:$VERSION"
+          docker build --label org.opencontainers.image.source=https://github.com/hanzxrr/zotero-dkg \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses=Apache-2.0 -t "$image" .
+          docker run --rm --entrypoint node "$image" /app/src/cli.mjs preview \
+            --file /app/fixtures/reading-list.json --label 'Reading list' >/dev/null
+          docker run --detach --name zotero-smoke -p 127.0.0.1:8787:8787 "$image"
+          trap 'docker logs zotero-smoke; docker rm -f zotero-smoke' EXIT
+          ready=false
+          for attempt in {1..60}; do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:8787/api/receipt -o receipt.json; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = true
+          jq -e '.layer == "WM" and .works == 2 and .triples == 30 and .fixture == "fictional"' receipt.json
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST http://127.0.0.1:8787/api/receipt)" = 405
+      - name: Publish tested image
+        id: push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE:$VERSION" | tee push.log
+          digest="$(sed -nE 's/^.*digest: (sha256:[a-f0-9]{64}).*$/\1/p' push.log)"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Published `%s@%s`\n' "$IMAGE" "$digest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
