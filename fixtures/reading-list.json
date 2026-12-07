@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-1",
+    "type": "article-journal",
+    "title": "Reproducible Notes in a Shared Research Workspace",
+    "DOI": "https://doi.org/10.5555/zotero-dkg-example",
+    "author": [{"given": "Nadia", "family": "Putri"}, {"literal": "Example Research Lab"}],
+    "issued": {"date-parts": [[2026, 7, 5]]},
+    "container-title": "Illustrative Journal",
+    "note": "Fictional annotation deliberately excluded by the importer.",
+    "URL": "https://example.org/illustrative-paper?private=do-not-import#notes"
+  },
+  {
+    "id": "sample-2",
+    "type": "book",
+    "title": "Methods for Comparing Research Snapshots",
+    "author": [{"given": "R. T.", "family": "Ito"}],
+    "issued": {"date-parts": [[2024]]}
+  }
+]

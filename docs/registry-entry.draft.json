@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/integration.schema.json",
+  "schemaVersion": "0.1.0",
+  "slug": "zotero-dkg",
+  "name": "Zotero DKG",
+  "description": "Imports a Zotero CSL JSON export as a named private Working Memory snapshot, with offline preview and revision comparison.",
+  "category": ["ingestion", "working-memory", "research", "provenance"],
+  "maintainer": {"github": "@hanzxrr"},
+  "repo": "https://github.com/hanzxrr/zotero-dkg",
+  "commit": "0000000000000000000000000000000000000000",
+  "license": "Apache-2.0",
+  "requiresDkgNodeVersion": ">=10.1.3 <11",
+  "memoryLayers": ["WM"],
+  "v10PrimitivesUsed": ["ContextGraph", "KnowledgeAsset", "Assertion"],
+  "publicInterfacesUsed": ["http-api"],
+  "targetAgents": ["generic-CLI", "generic-HTTP"],
+  "install": {
+    "kind": "cli",
+    "package": "zotero-dkg",
+    "version": "0.1.0",
+    "binary": "zotero-dkg",
+    "envRequired": ["DKG_AUTH_TOKEN"],
+    "usageHint": "Run zotero-dkg preview --file collection.json --label 'Reading list', then import into an existing local DKG project."
+  },
+  "security": {
+    "networkEgress": [],
+    "writeAuthority": [
+      "POST /api/knowledge-assets",
+      "POST /api/knowledge-assets/{name}/wm/write"
+    ],
+    "credentialsHandled": [],
+    "notes": "Local loopback HTTP only, no redirects or telemetry. Bibliographic exports are allowlisted; notes, attachments, private file paths, and credentials are not imported. URLs are opt-in and query strings and fragments are removed. The app never invokes SHARE, PUBLISH, registration, or deletion. There are no installation hooks."
+  },
+  "trustTier": "community",
+  "designBrief": "https://github.com/hanzxrr/zotero-dkg/blob/main/docs/DESIGN.md",
+  "demo": "https://demo-to-confirm.invalid/",
+  "promotionPath": "An approved bibliography export becomes a scoped, content-addressed Working Memory draft. A Curator can explicitly review and share the draft through standard DKG tools, then publish if warranted. Context oracles can cite the digest and member IRIs; the integration itself does not mint UALs.",
+  "fitNotes": "An LLM Wiki can cite a stable bibliography snapshot, distinguish updated source metadata from previous runs, and narrow research to an explicitly chosen Zotero collection."
+}

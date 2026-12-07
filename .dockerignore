@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!src/
+!src/**
+!fixtures/
+!fixtures/**
+!ops/
+!ops/**

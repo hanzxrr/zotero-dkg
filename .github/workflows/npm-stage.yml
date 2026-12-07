@@ -1,0 +1,21 @@
+name: Stage npm release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  stage:
+    if: github.repository == 'hanzxrr/zotero-dkg' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - run: node --test
+      - run: npm pack --dry-run
+      - run: npm stage publish --access public --provenance

@@ -1,0 +1,31 @@
+{
+  "name": "zotero-dkg-fictional-demo",
+  "nodeRole": "edge",
+  "network": "testnet",
+  "apiHost": "127.0.0.1",
+  "apiPort": 19721,
+  "listenPort": 0,
+  "relay": "none",
+  "bootstrapPeers": [
+    "/ip4/127.0.0.1/tcp/1/p2p/12D3KooWSmU3owJvB9sFw8uApDgKrv2VBMecsGGvgAc4Gq6hB57M"
+  ],
+  "chain": {
+    "type": "mock"
+  },
+  "store": {
+    "backend": "oxigraph-worker"
+  },
+  "publisher": {
+    "enabled": false
+  },
+  "telemetry": {
+    "enabled": false,
+    "logs": {
+      "enabled": false
+    }
+  },
+  "contextGraphSubscriptionRehydrationEnabled": false,
+  "promoteQueue": {
+    "enabled": false
+  }
+}
