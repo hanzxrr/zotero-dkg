@@ -50,7 +50,6 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          trap 'docker logout ghcr.io' EXIT
           docker push --platform linux/amd64 "$IMAGE:$VERSION" | tee push.log
           digest="$(sed -nE 's/^.*digest: (sha256:[a-f0-9]{64}).*$/\1/p' push.log)"
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
@@ -61,3 +60,7 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+          create-storage-record: false
+      - name: Clear registry credentials
+        if: always()
+        run: docker logout ghcr.io
